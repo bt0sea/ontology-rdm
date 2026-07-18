@@ -1,0 +1,18 @@
+{
+  "event_id": "jira-event-1",
+  "event_type": "issue_updated",
+  "project": {"id": "RDM", "name": "R&D Management"},
+  "issue": {
+    "id": "10042",
+    "key": "RDM-42",
+    "type": "Story",
+    "summary": "Implement ontology registry",
+    "description": "Load OWL terms at startup",
+    "status": "In Progress",
+    "priority": "High",
+    "assignee": {"id": "user-1", "name": "Ada", "email": "ada@example.com"},
+    "created": "2026-07-16T08:00:00Z",
+    "updated": "2026-07-17T08:00:00Z",
+    "due": "2026-07-20T18:00:00Z"
+  }
+}

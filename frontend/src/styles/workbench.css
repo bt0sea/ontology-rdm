@@ -1,0 +1,216 @@
+.page-header {
+  align-items: end;
+  border-bottom: 1px solid var(--rule-line);
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  min-height: 74px;
+  padding-bottom: 14px;
+}
+
+.page-header span,
+.workbench-section header span,
+.metric-band header span {
+  color: var(--ontology-teal);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+}
+
+.page-header h1 {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 600;
+  margin: 3px 0 0;
+}
+
+.page-header > p {
+  color: var(--muted);
+  margin: 0 0 4px;
+}
+
+.workbench-primary-grid,
+.developer-focus-grid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(300px, 0.9fr) minmax(420px, 1.4fr);
+}
+
+.workbench-section {
+  background: #fff;
+  border: 1px solid var(--rule-line);
+  min-height: 330px;
+}
+
+.workbench-section > header {
+  align-items: center;
+  border-bottom: 1px solid var(--rule-line);
+  display: flex;
+  justify-content: space-between;
+  min-height: 68px;
+  padding: 10px 15px;
+}
+
+.workbench-section h2,
+.metric-band h2 {
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  font-weight: 600;
+  margin: 2px 0 0;
+}
+
+.workbench-section > header > strong {
+  color: var(--risk-vermilion);
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 600;
+}
+
+.processing-queue ul,
+.personal-tasks ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 15px;
+}
+
+.processing-queue li,
+.personal-tasks li {
+  align-items: center;
+  border-bottom: 1px solid #e5ecef;
+  display: flex;
+  justify-content: space-between;
+  min-height: 48px;
+}
+
+.processing-queue li div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.processing-queue code,
+.personal-tasks code,
+.project-focus-list code {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+}
+
+.processing-queue > a {
+  color: var(--blueprint-blue);
+  display: inline-block;
+  font-size: 0.78rem;
+  margin: 13px 15px;
+}
+
+.project-focus-list {
+  display: grid;
+  padding: 5px 15px 12px;
+}
+
+.project-focus-list article {
+  display: grid;
+  gap: 4px 10px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 12px 0;
+}
+
+.project-focus-list article > div:first-child {
+  display: grid;
+  min-width: 0;
+}
+
+.project-focus-list article > span {
+  color: var(--blueprint-blue);
+  font-family: var(--font-mono);
+}
+
+.progress-track {
+  background: #e2ebf0;
+  grid-column: 1 / -1;
+  height: 5px;
+}
+
+.progress-track i {
+  background: var(--blueprint-blue);
+  display: block;
+  height: 100%;
+}
+
+.quick-actions {
+  display: grid;
+  gap: 1px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 18px 0;
+}
+
+.quick-actions a {
+  align-items: center;
+  background: var(--graphite);
+  color: #fff;
+  display: flex;
+  gap: 9px;
+  justify-content: center;
+  min-height: 48px;
+}
+
+.quick-actions a:hover {
+  background: var(--blueprint-blue);
+}
+
+.metric-band {
+  background: #fff;
+  border-top: 3px solid var(--blueprint-blue);
+  padding: 14px 16px 12px;
+}
+
+.metric-band > div,
+.personal-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 12px;
+}
+
+.metric-band .metric-panel + .metric-panel,
+.personal-metrics .metric-panel + .metric-panel {
+  border-left-width: 1px;
+  border-left-color: var(--rule-line);
+}
+
+.personal-metrics {
+  align-content: start;
+  background: #fff;
+  border-top: 3px solid var(--ontology-teal);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 0;
+}
+
+.personal-tasks li span {
+  font-weight: 500;
+}
+
+@media (max-width: 1000px) {
+  .workbench-primary-grid,
+  .developer-focus-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .page-header {
+    align-items: start;
+    flex-direction: column;
+  }
+
+  .page-header > p {
+    margin-top: 7px;
+  }
+
+  .quick-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .metric-band > div,
+  .personal-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

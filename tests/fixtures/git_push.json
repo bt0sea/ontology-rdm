@@ -1,0 +1,16 @@
+{
+  "event_id": "git-event-1",
+  "event_type": "push",
+  "project": {"id": "repo-1", "name": "ontology-api"},
+  "actor": {"id": "user-1", "name": "Ada", "email": "ada@example.com"},
+  "commits": [
+    {
+      "id": "abc123",
+      "message": "RDM-42 implement registry",
+      "timestamp": "2026-07-17T08:00:00Z",
+      "additions": 120,
+      "deletions": 20,
+      "task_id": "RDM-42"
+    }
+  ]
+}

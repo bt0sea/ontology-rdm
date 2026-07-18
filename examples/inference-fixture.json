@@ -1,0 +1,7 @@
+{
+  "ruleIds": ["RDM-R001", "RDM-R003", "RDM-R004", "RDM-R005", "RDM-R006"],
+  "scopeClass": "OntologyEntity",
+  "scopeIds": [],
+  "asOf": "2026-07-17T00:00:00Z",
+  "persist": true
+}

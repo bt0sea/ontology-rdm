@@ -1,0 +1,18 @@
+:root {
+  --blueprint-blue: #146ca4;
+  --graphite: #25333d;
+  --ontology-teal: #1f8a83;
+  --risk-vermilion: #d95645;
+  --frost: #f5f8fa;
+  --rule-line: #cfdce4;
+  --warning-amber: #c78620;
+  --surface: #ffffff;
+  --muted: #687985;
+  --sidebar-width: 218px;
+  --topbar-height: 74px;
+  --mobile-nav-height: 66px;
+  --radius: 6px;
+  --font-display: "Barlow Semi Condensed", sans-serif;
+  --font-body: "IBM Plex Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+}

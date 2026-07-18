@@ -1,0 +1,14 @@
+{
+  "event_id": "git-event-2",
+  "event_type": "merge_request",
+  "project": {"id": "repo-1", "name": "ontology-api"},
+  "actor": {"id": "user-1", "name": "Ada", "email": "ada@example.com"},
+  "merge_request": {
+    "id": "mr-7",
+    "title": "Add ontology registry",
+    "state": "merged",
+    "timestamp": "2026-07-17T09:00:00Z",
+    "task_id": "RDM-42",
+    "reviewers": [{"id": "user-2", "name": "Lin", "email": "lin@example.com"}]
+  }
+}

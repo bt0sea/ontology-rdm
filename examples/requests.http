@@ -1,0 +1,126 @@
+@base = http://127.0.0.1:8000
+
+### 健康检查
+GET {{base}}/health
+
+### 本体元数据
+GET {{base}}/v1/ontology/metadata
+
+### 本体提交前校验
+POST {{base}}/v1/ontology/validate
+Content-Type: application/json
+
+{
+  "ontologyClass": "CodingTask",
+  "properties": {
+    "ontologyId": "TASK-001",
+    "name": "实现本体驱动 API",
+    "taskStatus": "InProgress",
+    "priority": "High",
+    "plannedHours": 24
+  },
+  "relationships": ["belongsToProject", "primaryAssignedTo"]
+}
+
+### 创建人员
+POST {{base}}/v1/personnel
+Content-Type: application/json
+Idempotency-Key: create-person-001
+
+{
+  "ontologyClass": "Developer",
+  "ontologyId": "PERSON-001",
+  "name": "Ada",
+  "emailAddress": "ada@example.com",
+  "technologyStackText": ["Python", "FastAPI", "Neo4j"]
+}
+
+### 创建项目
+POST {{base}}/v1/projects
+Content-Type: application/json
+Idempotency-Key: create-project-001
+
+{
+  "ontologyClass": "ProductProject",
+  "ontologyId": "PROJECT-001",
+  "name": "本体研发管理平台",
+  "projectStatus": "Active"
+}
+
+### 创建任务
+POST {{base}}/v1/tasks
+Content-Type: application/json
+Idempotency-Key: create-task-001
+
+{
+  "ontologyClass": "CodingTask",
+  "ontologyId": "TASK-001",
+  "name": "实现本体驱动 API",
+  "taskStatus": "InProgress",
+  "priority": "High",
+  "plannedHours": 24,
+  "dueAt": "2026-07-20T18:00:00Z"
+}
+
+### 任务归属项目
+POST {{base}}/v1/tasks/TASK-001/relationships
+Content-Type: application/json
+Idempotency-Key: task-project-001
+
+{
+  "subjectId": "TASK-001",
+  "relationship": "belongsToProject",
+  "objectId": "PROJECT-001"
+}
+
+### 分配主负责人
+POST {{base}}/v1/tasks/TASK-001/relationships
+Content-Type: application/json
+Idempotency-Key: task-owner-001
+
+{
+  "subjectId": "TASK-001",
+  "relationship": "primaryAssignedTo",
+  "objectId": "PERSON-001"
+}
+
+### 填报工时
+POST {{base}}/v1/work-logs
+Content-Type: application/json
+Idempotency-Key: work-log-001
+
+{
+  "workLog": {
+    "ontologyClass": "WorkLog",
+    "ontologyId": "WORKLOG-001",
+    "name": "本体 API 开发",
+    "loggedHours": 8,
+    "workDate": "2026-07-17"
+  },
+  "personId": "PERSON-001",
+  "taskId": "TASK-001",
+  "projectId": "PROJECT-001"
+}
+
+### 执行可配置 SWRL 映射
+POST {{base}}/v1/inference/run
+Content-Type: application/json
+
+{
+  "ruleIds": ["RDM-R001", "RDM-R003", "RDM-R006"],
+  "scopeIds": ["PERSON-001", "TASK-001"],
+  "asOf": "2026-07-17T23:59:59Z",
+  "persist": true
+}
+
+### 人员工作追溯
+GET {{base}}/v1/analytics/personnel/PERSON-001/trace
+
+### 人员负荷
+GET {{base}}/v1/analytics/personnel/PERSON-001/workload?windowStart=2026-07-14T00:00:00Z&windowEnd=2026-07-20T23:59:59Z
+
+### 人员效能
+GET {{base}}/v1/analytics/personnel/PERSON-001/efficiency
+
+### 任务风险
+GET {{base}}/v1/analytics/tasks/risks

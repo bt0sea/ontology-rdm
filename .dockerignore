@@ -1,0 +1,15 @@
+.git
+.worktrees
+.venv
+__pycache__
+*.pyc
+*.egg-info
+build
+.pytest_cache
+.mypy_cache
+.ruff_cache
+tests
+docs
+examples
+uploads
+.env

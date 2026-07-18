@@ -1,0 +1,469 @@
+@prefix rdm: <https://w3id.org/rdm/ontology#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix swrl: <http://www.w3.org/2003/11/swrl#> .
+@prefix swrlb: <http://www.w3.org/2003/11/swrlb#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/rdm/ontology> a owl:Ontology ;
+    dcterms:title "本体驱动研发全生命周期管理本体"@zh ;
+    dcterms:description "软件研发人员、项目、任务、缺陷、产出、资源与里程碑的统一语义规范。"@zh ;
+    owl:versionInfo "1.0.0" .
+
+#################################################################
+# 规则配置 Annotation Property
+#################################################################
+
+rdm:ruleId a owl:AnnotationProperty ; rdfs:label "规则标识"@zh .
+rdm:mappingKey a owl:AnnotationProperty ; rdfs:label "规则映射键"@zh .
+rdm:enabled a owl:AnnotationProperty ; rdfs:label "是否启用"@zh .
+rdm:severity a owl:AnnotationProperty ; rdfs:label "告警级别"@zh .
+rdm:thresholdValue a owl:AnnotationProperty ; rdfs:label "主阈值"@zh .
+rdm:secondaryThreshold a owl:AnnotationProperty ; rdfs:label "第二阈值"@zh .
+rdm:tertiaryThreshold a owl:AnnotationProperty ; rdfs:label "第三阈值"@zh .
+rdm:windowDays a owl:AnnotationProperty ; rdfs:label "评估窗口天数"@zh .
+
+#################################################################
+# Class：七大顶级类及辅助联合类
+#################################################################
+
+rdm:OntologyEntity a owl:Class ;
+    rdfs:label "本体实体"@zh ;
+    owl:equivalentClass [ a owl:Class ; owl:unionOf (
+        rdm:ResearchPersonnel rdm:Project rdm:DevelopmentTask rdm:Defect
+        rdm:DevelopmentArtifact rdm:DevelopmentResource rdm:Milestone
+    ) ] ;
+    owl:hasKey ( rdm:ontologyId ) .
+
+rdm:ProjectItem a owl:Class ;
+    rdfs:label "项目组成项"@zh ;
+    owl:equivalentClass [ a owl:Class ; owl:unionOf (
+        rdm:DevelopmentTask rdm:Defect rdm:DevelopmentArtifact
+        rdm:DevelopmentResource rdm:Milestone
+    ) ] .
+
+rdm:SchedulableEntity a owl:Class ;
+    rdfs:label "可排期实体"@zh ;
+    owl:equivalentClass [ a owl:Class ; owl:unionOf ( rdm:Project rdm:DevelopmentTask ) ] .
+
+rdm:ProgressEntity a owl:Class ;
+    rdfs:label "可度量进度实体"@zh ;
+    owl:equivalentClass [ a owl:Class ; owl:unionOf (
+        rdm:Project rdm:DevelopmentTask rdm:Milestone
+    ) ] .
+
+rdm:ResearchPersonnel a owl:Class ;
+    rdfs:subClassOf rdm:OntologyEntity ;
+    rdfs:label "研发人员"@zh .
+
+rdm:Project a owl:Class ;
+    rdfs:subClassOf rdm:OntologyEntity ;
+    rdfs:label "项目"@zh .
+
+rdm:DevelopmentTask a owl:Class ;
+    rdfs:subClassOf rdm:OntologyEntity,
+        [ a owl:Restriction ;
+          owl:onProperty rdm:primaryAssignedTo ;
+          owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onClass rdm:ResearchPersonnel
+        ] ;
+    rdfs:label "开发任务"@zh .
+
+rdm:Defect a owl:Class ;
+    rdfs:subClassOf rdm:OntologyEntity ;
+    rdfs:label "缺陷"@zh .
+
+rdm:DevelopmentArtifact a owl:Class ;
+    rdfs:subClassOf rdm:OntologyEntity ;
+    rdfs:label "研发产出"@zh .
+
+rdm:DevelopmentResource a owl:Class ;
+    rdfs:subClassOf rdm:OntologyEntity ;
+    rdfs:label "研发资源"@zh .
+
+rdm:Milestone a owl:Class ;
+    rdfs:subClassOf rdm:OntologyEntity ;
+    rdfs:label "里程碑"@zh .
+
+[] a owl:AllDisjointClasses ;
+    owl:members (
+        rdm:ResearchPersonnel rdm:Project rdm:DevelopmentTask rdm:Defect
+        rdm:DevelopmentArtifact rdm:DevelopmentResource rdm:Milestone
+    ) .
+
+# 研发人员子类
+rdm:Developer a owl:Class ; rdfs:subClassOf rdm:ResearchPersonnel ; rdfs:label "开发工程师"@zh .
+rdm:TestEngineer a owl:Class ; rdfs:subClassOf rdm:ResearchPersonnel ; rdfs:label "测试工程师"@zh .
+rdm:Architect a owl:Class ; rdfs:subClassOf rdm:ResearchPersonnel ; rdfs:label "架构师"@zh .
+rdm:DevOpsEngineer a owl:Class ; rdfs:subClassOf rdm:ResearchPersonnel ; rdfs:label "DevOps工程师"@zh .
+rdm:TechnicalManager a owl:Class ; rdfs:subClassOf rdm:ResearchPersonnel ; rdfs:label "技术负责人"@zh .
+
+# 项目子类
+rdm:ProductProject a owl:Class ; rdfs:subClassOf rdm:Project ; rdfs:label "产品项目"@zh .
+rdm:PlatformProject a owl:Class ; rdfs:subClassOf rdm:Project ; rdfs:label "平台项目"@zh .
+rdm:MaintenanceProject a owl:Class ; rdfs:subClassOf rdm:Project ; rdfs:label "维护项目"@zh .
+
+# 开发任务子类
+rdm:RequirementTask a owl:Class ; rdfs:subClassOf rdm:DevelopmentTask ; rdfs:label "需求任务"@zh .
+rdm:DesignTask a owl:Class ; rdfs:subClassOf rdm:DevelopmentTask ; rdfs:label "设计任务"@zh .
+rdm:CodingTask a owl:Class ; rdfs:subClassOf rdm:DevelopmentTask ; rdfs:label "编码任务"@zh .
+rdm:TestingTask a owl:Class ; rdfs:subClassOf rdm:DevelopmentTask ; rdfs:label "测试任务"@zh .
+rdm:ReviewTask a owl:Class ; rdfs:subClassOf rdm:DevelopmentTask ; rdfs:label "评审任务"@zh .
+rdm:DefectFixTask a owl:Class ; rdfs:subClassOf rdm:DevelopmentTask ; rdfs:label "缺陷修复任务"@zh .
+
+# 缺陷子类
+rdm:FunctionalDefect a owl:Class ; rdfs:subClassOf rdm:Defect ; rdfs:label "功能缺陷"@zh .
+rdm:PerformanceDefect a owl:Class ; rdfs:subClassOf rdm:Defect ; rdfs:label "性能缺陷"@zh .
+rdm:SecurityDefect a owl:Class ; rdfs:subClassOf rdm:Defect ; rdfs:label "安全缺陷"@zh .
+rdm:CompatibilityDefect a owl:Class ; rdfs:subClassOf rdm:Defect ; rdfs:label "兼容性缺陷"@zh .
+
+# 研发产出子类：业务产出、工时记录和推理产出均属于本层级
+rdm:CodeCommit a owl:Class ; rdfs:subClassOf rdm:DevelopmentArtifact ; rdfs:label "代码提交"@zh .
+rdm:MergeRequest a owl:Class ; rdfs:subClassOf rdm:DevelopmentArtifact ; rdfs:label "合并请求"@zh .
+rdm:ReviewRecord a owl:Class ; rdfs:subClassOf rdm:DevelopmentArtifact ; rdfs:label "评审记录"@zh .
+rdm:TestReport a owl:Class ; rdfs:subClassOf rdm:DevelopmentArtifact ; rdfs:label "测试报告"@zh .
+rdm:BuildArtifact a owl:Class ; rdfs:subClassOf rdm:DevelopmentArtifact ; rdfs:label "构建产物"@zh .
+rdm:TechnicalDocument a owl:Class ; rdfs:subClassOf rdm:DevelopmentArtifact ; rdfs:label "技术文档"@zh .
+rdm:ReleasePackage a owl:Class ; rdfs:subClassOf rdm:DevelopmentArtifact ; rdfs:label "发布包"@zh .
+rdm:WorkLog a owl:Class ; rdfs:subClassOf rdm:DevelopmentArtifact ; rdfs:label "工时记录"@zh .
+rdm:WorkloadWarning a owl:Class ; rdfs:subClassOf rdm:DevelopmentArtifact ; rdfs:label "负荷预警"@zh .
+rdm:TaskRiskAssessment a owl:Class ; rdfs:subClassOf rdm:DevelopmentArtifact ; rdfs:label "任务风险评估"@zh .
+rdm:QualityAssessment a owl:Class ; rdfs:subClassOf rdm:DevelopmentArtifact ; rdfs:label "质量评估"@zh .
+rdm:EfficiencyMetric a owl:Class ; rdfs:subClassOf rdm:DevelopmentArtifact ; rdfs:label "效能指标"@zh .
+
+# 研发资源子类
+rdm:SourceRepository a owl:Class ; rdfs:subClassOf rdm:DevelopmentResource ; rdfs:label "源码仓库"@zh .
+rdm:DevelopmentEnvironment a owl:Class ; rdfs:subClassOf rdm:DevelopmentResource ; rdfs:label "开发环境"@zh .
+rdm:TestEnvironment a owl:Class ; rdfs:subClassOf rdm:DevelopmentResource ; rdfs:label "测试环境"@zh .
+rdm:TechnologyStack a owl:Class ; rdfs:subClassOf rdm:DevelopmentResource ; rdfs:label "技术栈"@zh .
+rdm:ComputeResource a owl:Class ; rdfs:subClassOf rdm:DevelopmentResource ; rdfs:label "计算资源"@zh .
+rdm:DevelopmentTool a owl:Class ; rdfs:subClassOf rdm:DevelopmentResource ; rdfs:label "研发工具"@zh .
+
+# 里程碑子类
+rdm:SprintMilestone a owl:Class ; rdfs:subClassOf rdm:Milestone ; rdfs:label "迭代里程碑"@zh .
+rdm:ReleaseMilestone a owl:Class ; rdfs:subClassOf rdm:Milestone ; rdfs:label "发布里程碑"@zh .
+rdm:DeliveryMilestone a owl:Class ; rdfs:subClassOf rdm:Milestone ; rdfs:label "交付里程碑"@zh .
+
+#################################################################
+# ObjectProperty：所有业务关系显式定义 domain/range/inverse
+#################################################################
+
+rdm:belongsToProject a owl:ObjectProperty ; rdfs:domain rdm:ProjectItem ; rdfs:range rdm:Project ; owl:inverseOf rdm:hasProjectItem ; rdfs:label "归属项目"@zh .
+rdm:hasProjectItem a owl:ObjectProperty ; rdfs:domain rdm:Project ; rdfs:range rdm:ProjectItem ; owl:inverseOf rdm:belongsToProject ; rdfs:label "包含项目项"@zh .
+rdm:memberOfProject a owl:ObjectProperty ; rdfs:domain rdm:ResearchPersonnel ; rdfs:range rdm:Project ; owl:inverseOf rdm:hasProjectMember ; rdfs:label "参与项目"@zh .
+rdm:hasProjectMember a owl:ObjectProperty ; rdfs:domain rdm:Project ; rdfs:range rdm:ResearchPersonnel ; owl:inverseOf rdm:memberOfProject ; rdfs:label "项目成员"@zh .
+rdm:assignedTo a owl:ObjectProperty ; rdfs:domain rdm:DevelopmentTask ; rdfs:range rdm:ResearchPersonnel ; owl:inverseOf rdm:worksOnTask ; rdfs:label "分配给"@zh .
+rdm:worksOnTask a owl:ObjectProperty ; rdfs:domain rdm:ResearchPersonnel ; rdfs:range rdm:DevelopmentTask ; owl:inverseOf rdm:assignedTo ; rdfs:label "承担任务"@zh .
+rdm:primaryAssignedTo a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:subPropertyOf rdm:assignedTo ; rdfs:domain rdm:DevelopmentTask ; rdfs:range rdm:ResearchPersonnel ; owl:inverseOf rdm:primaryResponsibleFor ; rdfs:label "主负责人"@zh .
+rdm:primaryResponsibleFor a owl:ObjectProperty ; rdfs:subPropertyOf rdm:worksOnTask ; rdfs:domain rdm:ResearchPersonnel ; rdfs:range rdm:DevelopmentTask ; owl:inverseOf rdm:primaryAssignedTo ; rdfs:label "主要负责"@zh .
+rdm:reviews a owl:ObjectProperty ; rdfs:domain rdm:ResearchPersonnel ; rdfs:range rdm:DevelopmentArtifact ; owl:inverseOf rdm:reviewedBy ; rdfs:label "评审"@zh .
+rdm:reviewedBy a owl:ObjectProperty ; rdfs:domain rdm:DevelopmentArtifact ; rdfs:range rdm:ResearchPersonnel ; owl:inverseOf rdm:reviews ; rdfs:label "由其评审"@zh .
+rdm:produces a owl:ObjectProperty ; rdfs:domain rdm:ResearchPersonnel ; rdfs:range rdm:DevelopmentArtifact ; owl:inverseOf rdm:createdBy ; rdfs:label "产出"@zh .
+rdm:createdBy a owl:ObjectProperty ; rdfs:domain rdm:DevelopmentArtifact ; rdfs:range rdm:ResearchPersonnel ; owl:inverseOf rdm:produces ; rdfs:label "创建者"@zh .
+rdm:dependsOn a owl:ObjectProperty, owl:IrreflexiveProperty ; rdfs:domain rdm:DevelopmentTask ; rdfs:range rdm:DevelopmentTask ; owl:inverseOf rdm:isDependencyOf ; rdfs:label "依赖"@zh .
+rdm:isDependencyOf a owl:ObjectProperty, owl:IrreflexiveProperty ; rdfs:domain rdm:DevelopmentTask ; rdfs:range rdm:DevelopmentTask ; owl:inverseOf rdm:dependsOn ; rdfs:label "被依赖"@zh .
+rdm:blocks a owl:ObjectProperty, owl:IrreflexiveProperty ; rdfs:domain rdm:DevelopmentTask ; rdfs:range rdm:DevelopmentTask ; owl:inverseOf rdm:blockedBy ; rdfs:label "阻塞"@zh .
+rdm:blockedBy a owl:ObjectProperty, owl:IrreflexiveProperty ; rdfs:domain rdm:DevelopmentTask ; rdfs:range rdm:DevelopmentTask ; owl:inverseOf rdm:blocks ; rdfs:label "被阻塞"@zh .
+rdm:requiresResource a owl:ObjectProperty ; rdfs:domain rdm:DevelopmentTask ; rdfs:range rdm:DevelopmentResource ; owl:inverseOf rdm:requiredByTask ; rdfs:label "需要资源"@zh .
+rdm:requiredByTask a owl:ObjectProperty ; rdfs:domain rdm:DevelopmentResource ; rdfs:range rdm:DevelopmentTask ; owl:inverseOf rdm:requiresResource ; rdfs:label "被任务需要"@zh .
+rdm:targetsMilestone a owl:ObjectProperty ; rdfs:domain rdm:DevelopmentTask ; rdfs:range rdm:Milestone ; owl:inverseOf rdm:hasMilestoneTask ; rdfs:label "目标里程碑"@zh .
+rdm:hasMilestoneTask a owl:ObjectProperty ; rdfs:domain rdm:Milestone ; rdfs:range rdm:DevelopmentTask ; owl:inverseOf rdm:targetsMilestone ; rdfs:label "里程碑任务"@zh .
+rdm:reportsDefect a owl:ObjectProperty ; rdfs:domain rdm:ResearchPersonnel ; rdfs:range rdm:Defect ; owl:inverseOf rdm:reportedBy ; rdfs:label "报告缺陷"@zh .
+rdm:reportedBy a owl:ObjectProperty ; rdfs:domain rdm:Defect ; rdfs:range rdm:ResearchPersonnel ; owl:inverseOf rdm:reportsDefect ; rdfs:label "报告人"@zh .
+rdm:affectsTask a owl:ObjectProperty ; rdfs:domain rdm:Defect ; rdfs:range rdm:DevelopmentTask ; owl:inverseOf rdm:hasDefect ; rdfs:label "影响任务"@zh .
+rdm:hasDefect a owl:ObjectProperty ; rdfs:domain rdm:DevelopmentTask ; rdfs:range rdm:Defect ; owl:inverseOf rdm:affectsTask ; rdfs:label "关联缺陷"@zh .
+rdm:fixedByTask a owl:ObjectProperty ; rdfs:domain rdm:Defect ; rdfs:range rdm:DefectFixTask ; owl:inverseOf rdm:fixesDefect ; rdfs:label "由任务修复"@zh .
+rdm:fixesDefect a owl:ObjectProperty ; rdfs:domain rdm:DefectFixTask ; rdfs:range rdm:Defect ; owl:inverseOf rdm:fixedByTask ; rdfs:label "修复缺陷"@zh .
+rdm:evidencedByArtifact a owl:ObjectProperty ; rdfs:domain rdm:DevelopmentArtifact ; rdfs:range rdm:DevelopmentArtifact ; owl:inverseOf rdm:isEvidenceFor ; rdfs:label "证据产出"@zh .
+rdm:isEvidenceFor a owl:ObjectProperty ; rdfs:domain rdm:DevelopmentArtifact ; rdfs:range rdm:DevelopmentArtifact ; owl:inverseOf rdm:evidencedByArtifact ; rdfs:label "作为证据"@zh .
+rdm:recordsWorkFor a owl:ObjectProperty ; rdfs:domain rdm:WorkLog ; rdfs:range rdm:DevelopmentTask ; owl:inverseOf rdm:hasWorkLog ; rdfs:label "记录任务工时"@zh .
+rdm:hasWorkLog a owl:ObjectProperty ; rdfs:domain rdm:DevelopmentTask ; rdfs:range rdm:WorkLog ; owl:inverseOf rdm:recordsWorkFor ; rdfs:label "工时记录"@zh .
+rdm:hasArtifact a owl:ObjectProperty ; rdfs:domain rdm:DevelopmentTask ; rdfs:range rdm:DevelopmentArtifact ; owl:inverseOf rdm:artifactForTask ; rdfs:label "任务产出"@zh .
+rdm:artifactForTask a owl:ObjectProperty ; rdfs:domain rdm:DevelopmentArtifact ; rdfs:range rdm:DevelopmentTask ; owl:inverseOf rdm:hasArtifact ; rdfs:label "产出所属任务"@zh .
+rdm:assessesEntity a owl:ObjectProperty ; rdfs:domain rdm:DevelopmentArtifact ; rdfs:range rdm:OntologyEntity ; owl:inverseOf rdm:hasAssessment ; rdfs:label "评估实体"@zh .
+rdm:hasAssessment a owl:ObjectProperty ; rdfs:domain rdm:OntologyEntity ; rdfs:range rdm:DevelopmentArtifact ; owl:inverseOf rdm:assessesEntity ; rdfs:label "分析评估"@zh .
+
+#################################################################
+# DataProperty 数据类型与范围
+#################################################################
+
+rdm:PercentageDatatype a rdfs:Datatype ;
+    owl:equivalentClass [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions (
+        [ xsd:minInclusive "0"^^xsd:decimal ]
+        [ xsd:maxInclusive "100"^^xsd:decimal ]
+    ) ] .
+
+rdm:WorkHoursDatatype a rdfs:Datatype ;
+    owl:equivalentClass [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions (
+        [ xsd:minInclusive "0"^^xsd:decimal ]
+        [ xsd:maxInclusive "24"^^xsd:decimal ]
+    ) ] .
+
+rdm:NonNegativeDecimalDatatype a rdfs:Datatype ;
+    owl:equivalentClass [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions (
+        [ xsd:minInclusive "0"^^xsd:decimal ]
+    ) ] .
+
+rdm:LifecycleStatusDatatype a rdfs:Datatype ; owl:equivalentClass [ a rdfs:Datatype ; owl:oneOf ( "Active" "Archived" ) ] .
+rdm:PersonnelStatusDatatype a rdfs:Datatype ; owl:equivalentClass [ a rdfs:Datatype ; owl:oneOf ( "Available" "Busy" "OnLeave" "Inactive" ) ] .
+rdm:ProjectStatusDatatype a rdfs:Datatype ; owl:equivalentClass [ a rdfs:Datatype ; owl:oneOf ( "Planned" "Active" "OnHold" "Completed" "Cancelled" ) ] .
+rdm:TaskStatusDatatype a rdfs:Datatype ; owl:equivalentClass [ a rdfs:Datatype ; owl:oneOf ( "Proposed" "Planned" "InProgress" "Blocked" "InReview" "Completed" "Cancelled" ) ] .
+rdm:DefectStatusDatatype a rdfs:Datatype ; owl:equivalentClass [ a rdfs:Datatype ; owl:oneOf ( "Open" "Confirmed" "InProgress" "Resolved" "Closed" "Rejected" ) ] .
+rdm:MilestoneStatusDatatype a rdfs:Datatype ; owl:equivalentClass [ a rdfs:Datatype ; owl:oneOf ( "Planned" "InProgress" "Achieved" "Missed" "Cancelled" ) ] .
+rdm:ResourceStatusDatatype a rdfs:Datatype ; owl:equivalentClass [ a rdfs:Datatype ; owl:oneOf ( "Available" "Reserved" "Unavailable" "Retired" ) ] .
+rdm:PriorityDatatype a rdfs:Datatype ; owl:equivalentClass [ a rdfs:Datatype ; owl:oneOf ( "Low" "Medium" "High" "Critical" ) ] .
+rdm:SeverityDatatype a rdfs:Datatype ; owl:equivalentClass [ a rdfs:Datatype ; owl:oneOf ( "Low" "Medium" "High" "Critical" ) ] .
+rdm:InferenceSeverityDatatype a rdfs:Datatype ; owl:equivalentClass [ a rdfs:Datatype ; owl:oneOf ( "Info" "Low" "Medium" "High" "Critical" ) ] .
+
+# 通用实体属性
+rdm:ontologyId a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:OntologyEntity ; rdfs:range xsd:string ; rdfs:label "本体唯一标识"@zh .
+rdm:name a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:OntologyEntity ; rdfs:range xsd:string ; rdfs:label "名称"@zh .
+rdm:description a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:OntologyEntity ; rdfs:range xsd:string ; rdfs:label "说明"@zh .
+rdm:createdAt a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:OntologyEntity ; rdfs:range xsd:dateTime ; rdfs:label "创建时间"@zh .
+rdm:updatedAt a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:OntologyEntity ; rdfs:range xsd:dateTime ; rdfs:label "更新时间"@zh .
+rdm:lifecycleStatus a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:OntologyEntity ; rdfs:range rdm:LifecycleStatusDatatype ; rdfs:label "生命周期状态"@zh .
+rdm:externalId a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:OntologyEntity ; rdfs:range xsd:string ; rdfs:label "外部系统标识"@zh .
+
+# 人员属性及推理输入指标
+rdm:emailAddress a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:ResearchPersonnel ; rdfs:range xsd:string ; rdfs:label "邮箱"@zh .
+rdm:technologyStackText a owl:DatatypeProperty ; rdfs:domain rdm:ResearchPersonnel ; rdfs:range xsd:string ; rdfs:label "技术栈"@zh .
+rdm:personnelLevel a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:ResearchPersonnel ; rdfs:range xsd:string ; rdfs:label "职级"@zh .
+rdm:personnelStatus a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:ResearchPersonnel ; rdfs:range rdm:PersonnelStatusDatatype ; rdfs:label "人员状态"@zh .
+rdm:weeklyCapacityHours a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:ResearchPersonnel ; rdfs:range rdm:NonNegativeDecimalDatatype ; rdfs:label "周工时容量"@zh .
+rdm:weeklyLoggedHours a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:ResearchPersonnel ; rdfs:range rdm:NonNegativeDecimalDatatype ; rdfs:label "窗口周工时"@zh .
+rdm:activePrimaryTaskCount a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:ResearchPersonnel ; rdfs:range xsd:nonNegativeInteger ; rdfs:label "活动主任务数"@zh .
+rdm:onTimeDeliveryRate a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:ResearchPersonnel ; rdfs:range rdm:PercentageDatatype ; rdfs:label "按时交付率"@zh .
+rdm:utilizationPercentage a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:ResearchPersonnel ; rdfs:range rdm:PercentageDatatype ; rdfs:label "负荷利用率"@zh .
+rdm:averageCoveragePercentage a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:ResearchPersonnel ; rdfs:range rdm:PercentageDatatype ; rdfs:label "平均覆盖率"@zh .
+rdm:criticalDefectCount a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:ResearchPersonnel ; rdfs:range xsd:nonNegativeInteger ; rdfs:label "严重缺陷数"@zh .
+
+# 项目、任务与里程碑排期进度属性
+rdm:projectStatus a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:Project ; rdfs:range rdm:ProjectStatusDatatype ; rdfs:label "项目状态"@zh .
+rdm:plannedStartAt a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:SchedulableEntity ; rdfs:range xsd:dateTime ; rdfs:label "计划开始时间"@zh .
+rdm:plannedEndAt a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:SchedulableEntity ; rdfs:range xsd:dateTime ; rdfs:label "计划结束时间"@zh .
+rdm:actualStartAt a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:SchedulableEntity ; rdfs:range xsd:dateTime ; rdfs:label "实际开始时间"@zh .
+rdm:actualEndAt a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:SchedulableEntity ; rdfs:range xsd:dateTime ; rdfs:label "实际结束时间"@zh .
+rdm:completionPercentage a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:ProgressEntity ; rdfs:range rdm:PercentageDatatype ; rdfs:label "完成率"@zh .
+rdm:taskStatus a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:DevelopmentTask ; rdfs:range rdm:TaskStatusDatatype ; rdfs:label "任务状态"@zh .
+rdm:priority a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:DevelopmentTask ; rdfs:range rdm:PriorityDatatype ; rdfs:label "优先级"@zh .
+rdm:plannedHours a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:DevelopmentTask ; rdfs:range rdm:NonNegativeDecimalDatatype ; rdfs:label "计划工时"@zh .
+rdm:actualHours a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:DevelopmentTask ; rdfs:range rdm:NonNegativeDecimalDatatype ; rdfs:label "实际工时"@zh .
+rdm:dueAt a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:DevelopmentTask ; rdfs:range xsd:dateTime ; rdfs:label "截止时间"@zh .
+rdm:daysUntilDue a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:DevelopmentTask ; rdfs:range xsd:decimal ; rdfs:label "距截止天数"@zh .
+rdm:openBlockerCount a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:DevelopmentTask ; rdfs:range xsd:nonNegativeInteger ; rdfs:label "未解除阻塞数"@zh .
+rdm:missingRequiredResourceCount a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:DevelopmentTask ; rdfs:range xsd:nonNegativeInteger ; rdfs:label "缺失资源数"@zh .
+rdm:milestoneStatus a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:Milestone ; rdfs:range rdm:MilestoneStatusDatatype ; rdfs:label "里程碑状态"@zh .
+rdm:targetDate a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:Milestone ; rdfs:range xsd:dateTime ; rdfs:label "目标日期"@zh .
+rdm:daysUntilTarget a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:Milestone ; rdfs:range xsd:decimal ; rdfs:label "距目标天数"@zh .
+rdm:incompleteTaskPercentage a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:Milestone ; rdfs:range rdm:PercentageDatatype ; rdfs:label "未完成任务比例"@zh .
+
+# 缺陷属性
+rdm:defectSeverity a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:Defect ; rdfs:range rdm:SeverityDatatype ; rdfs:label "缺陷严重度"@zh .
+rdm:defectStatus a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:Defect ; rdfs:range rdm:DefectStatusDatatype ; rdfs:label "缺陷状态"@zh .
+rdm:discoveredAt a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:Defect ; rdfs:range xsd:dateTime ; rdfs:label "发现时间"@zh .
+rdm:fixedAt a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:Defect ; rdfs:range xsd:dateTime ; rdfs:label "修复时间"@zh .
+
+# 产出、工时和质量属性
+rdm:artifactType a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:DevelopmentArtifact ; rdfs:range xsd:string ; rdfs:label "产出类型"@zh .
+rdm:fileHash a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:DevelopmentArtifact ; rdfs:range xsd:string ; rdfs:label "文件哈希"@zh .
+rdm:mediaType a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:DevelopmentArtifact ; rdfs:range xsd:string ; rdfs:label "媒体类型"@zh .
+rdm:fileSizeBytes a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:DevelopmentArtifact ; rdfs:range xsd:nonNegativeInteger ; rdfs:label "文件大小"@zh .
+rdm:storagePath a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:DevelopmentArtifact ; rdfs:range xsd:string ; rdfs:label "存储路径"@zh .
+rdm:codeLines a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:DevelopmentArtifact ; rdfs:range xsd:nonNegativeInteger ; rdfs:label "代码行数"@zh .
+rdm:codeCoveragePercentage a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:DevelopmentArtifact ; rdfs:range rdm:PercentageDatatype ; rdfs:label "代码覆盖率"@zh .
+rdm:occurredAt a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:DevelopmentArtifact ; rdfs:range xsd:dateTime ; rdfs:label "发生时间"@zh .
+rdm:loggedHours a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:WorkLog ; rdfs:range rdm:WorkHoursDatatype ; rdfs:label "填报工时"@zh .
+rdm:workDate a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:WorkLog ; rdfs:range xsd:date ; rdfs:label "工作日期"@zh .
+rdm:note a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:WorkLog ; rdfs:range xsd:string ; rdfs:label "工时说明"@zh .
+rdm:defectDensity a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:DevelopmentArtifact ; rdfs:range rdm:NonNegativeDecimalDatatype ; rdfs:label "千行代码缺陷密度"@zh .
+rdm:reviewCount a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:DevelopmentArtifact ; rdfs:range xsd:nonNegativeInteger ; rdfs:label "评审记录数"@zh .
+rdm:derivedRuleId a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:DevelopmentArtifact ; rdfs:range xsd:string ; rdfs:label "推导规则标识"@zh .
+rdm:inferenceSeverity a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:DevelopmentArtifact ; rdfs:range rdm:InferenceSeverityDatatype ; rdfs:label "推理结果级别"@zh .
+rdm:evaluationWindow a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:DevelopmentArtifact ; rdfs:range xsd:string ; rdfs:label "评估窗口"@zh .
+rdm:metricName a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:EfficiencyMetric ; rdfs:range xsd:string ; rdfs:label "指标名称"@zh .
+rdm:metricValue a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:EfficiencyMetric ; rdfs:range xsd:decimal ; rdfs:label "指标值"@zh .
+rdm:evidenceIds a owl:DatatypeProperty ; rdfs:domain rdm:DevelopmentArtifact ; rdfs:range xsd:string ; rdfs:label "证据标识"@zh .
+
+# 资源属性
+rdm:resourceStatus a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:DevelopmentResource ; rdfs:range rdm:ResourceStatusDatatype ; rdfs:label "资源状态"@zh .
+rdm:resourceCapacity a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:DevelopmentResource ; rdfs:range rdm:NonNegativeDecimalDatatype ; rdfs:label "资源容量"@zh .
+rdm:resourceUri a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:DevelopmentResource ; rdfs:range xsd:anyURI ; rdfs:label "资源地址"@zh .
+
+# SWRL 规则语义结论标志；实际预警/指标由 RuleMapper 物化为产出实体
+rdm:overloadFlag a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:ResearchPersonnel ; rdfs:range xsd:boolean ; rdfs:label "负荷风险标志"@zh .
+rdm:riskFlag a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:OntologyEntity ; rdfs:range xsd:boolean ; rdfs:label "风险标志"@zh .
+rdm:qualityRiskFlag a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:DevelopmentArtifact ; rdfs:range xsd:boolean ; rdfs:label "质量风险标志"@zh .
+rdm:efficiencyFlag a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain rdm:ResearchPersonnel ; rdfs:range xsd:boolean ; rdfs:label "高效能标志"@zh .
+
+#################################################################
+# SWRL Variables
+#################################################################
+
+rdm:varPerson a swrl:Variable .
+rdm:varTask a swrl:Variable .
+rdm:varBlocker a swrl:Variable .
+rdm:varArtifact a swrl:Variable .
+rdm:varMilestone a swrl:Variable .
+rdm:varValue a swrl:Variable .
+rdm:varValue2 a swrl:Variable .
+rdm:varValue3 a swrl:Variable .
+rdm:varValue4 a swrl:Variable .
+
+#################################################################
+# SWRL Rules：标准语义表达 + 受控映射配置
+#################################################################
+
+rdm:WeeklyOverloadRule a swrl:Imp ;
+    rdm:ruleId "RDM-R001" ; rdm:mappingKey "weekly_overload" ;
+    rdm:enabled true ; rdm:severity "High" ;
+    rdm:thresholdValue "40"^^xsd:decimal ; rdm:windowDays 7 ;
+    rdfs:comment "周工时超过本体阈值时推导人员负荷风险。"@zh ;
+    swrl:body (
+        [ a swrl:ClassAtom ; swrl:classPredicate rdm:ResearchPersonnel ; swrl:argument1 rdm:varPerson ]
+        [ a swrl:DatavaluedPropertyAtom ; swrl:propertyPredicate rdm:weeklyLoggedHours ; swrl:argument1 rdm:varPerson ; swrl:argument2 rdm:varValue ]
+        [ a swrl:BuiltinAtom ; swrl:builtin swrlb:greaterThan ; swrl:arguments ( rdm:varValue "40"^^xsd:decimal ) ]
+    ) ;
+    swrl:head (
+        [ a swrl:DatavaluedPropertyAtom ; swrl:propertyPredicate rdm:overloadFlag ; swrl:argument1 rdm:varPerson ; swrl:argument2 true ]
+    ) .
+
+rdm:ParallelPrimaryTaskRule a swrl:Imp ;
+    rdm:ruleId "RDM-R002" ; rdm:mappingKey "parallel_primary_tasks" ;
+    rdm:enabled true ; rdm:severity "High" ;
+    rdm:thresholdValue "1"^^xsd:integer ; rdm:windowDays 1 ;
+    rdfs:comment "人员活动主任务数超过一项时推导负荷冲突。"@zh ;
+    swrl:body (
+        [ a swrl:ClassAtom ; swrl:classPredicate rdm:ResearchPersonnel ; swrl:argument1 rdm:varPerson ]
+        [ a swrl:DatavaluedPropertyAtom ; swrl:propertyPredicate rdm:activePrimaryTaskCount ; swrl:argument1 rdm:varPerson ; swrl:argument2 rdm:varValue ]
+        [ a swrl:BuiltinAtom ; swrl:builtin swrlb:greaterThan ; swrl:arguments ( rdm:varValue 1 ) ]
+    ) ;
+    swrl:head (
+        [ a swrl:DatavaluedPropertyAtom ; swrl:propertyPredicate rdm:overloadFlag ; swrl:argument1 rdm:varPerson ; swrl:argument2 true ]
+    ) .
+
+rdm:OverdueTaskRule a swrl:Imp ;
+    rdm:ruleId "RDM-R003" ; rdm:mappingKey "overdue_task" ;
+    rdm:enabled true ; rdm:severity "High" ;
+    rdm:thresholdValue "0"^^xsd:decimal ; rdm:windowDays 1 ;
+    rdfs:comment "截止日期已过且未完成的任务为超期风险。"@zh ;
+    swrl:body (
+        [ a swrl:ClassAtom ; swrl:classPredicate rdm:DevelopmentTask ; swrl:argument1 rdm:varTask ]
+        [ a swrl:DatavaluedPropertyAtom ; swrl:propertyPredicate rdm:daysUntilDue ; swrl:argument1 rdm:varTask ; swrl:argument2 rdm:varValue ]
+        [ a swrl:DatavaluedPropertyAtom ; swrl:propertyPredicate rdm:completionPercentage ; swrl:argument1 rdm:varTask ; swrl:argument2 rdm:varValue2 ]
+        [ a swrl:BuiltinAtom ; swrl:builtin swrlb:lessThan ; swrl:arguments ( rdm:varValue "0"^^xsd:decimal ) ]
+        [ a swrl:BuiltinAtom ; swrl:builtin swrlb:lessThan ; swrl:arguments ( rdm:varValue2 "100"^^xsd:decimal ) ]
+    ) ;
+    swrl:head (
+        [ a swrl:DatavaluedPropertyAtom ; swrl:propertyPredicate rdm:riskFlag ; swrl:argument1 rdm:varTask ; swrl:argument2 true ]
+    ) .
+
+rdm:BlockedTaskRule a swrl:Imp ;
+    rdm:ruleId "RDM-R004" ; rdm:mappingKey "blocked_task" ;
+    rdm:enabled true ; rdm:severity "High" ;
+    rdm:thresholdValue "0"^^xsd:integer ; rdm:windowDays 1 ;
+    rdfs:comment "存在未解除阻塞关系的任务为阻塞风险。"@zh ;
+    swrl:body (
+        [ a swrl:ClassAtom ; swrl:classPredicate rdm:DevelopmentTask ; swrl:argument1 rdm:varTask ]
+        [ a swrl:DatavaluedPropertyAtom ; swrl:propertyPredicate rdm:openBlockerCount ; swrl:argument1 rdm:varTask ; swrl:argument2 rdm:varValue ]
+        [ a swrl:BuiltinAtom ; swrl:builtin swrlb:greaterThan ; swrl:arguments ( rdm:varValue 0 ) ]
+    ) ;
+    swrl:head (
+        [ a swrl:DatavaluedPropertyAtom ; swrl:propertyPredicate rdm:riskFlag ; swrl:argument1 rdm:varTask ; swrl:argument2 true ]
+    ) .
+
+rdm:MissingResourceRule a swrl:Imp ;
+    rdm:ruleId "RDM-R005" ; rdm:mappingKey "missing_resource" ;
+    rdm:enabled true ; rdm:severity "High" ;
+    rdm:thresholdValue "0"^^xsd:integer ; rdm:windowDays 1 ;
+    rdfs:comment "活动任务缺少必需可用资源时推导资源风险。"@zh ;
+    swrl:body (
+        [ a swrl:ClassAtom ; swrl:classPredicate rdm:DevelopmentTask ; swrl:argument1 rdm:varTask ]
+        [ a swrl:DatavaluedPropertyAtom ; swrl:propertyPredicate rdm:missingRequiredResourceCount ; swrl:argument1 rdm:varTask ; swrl:argument2 rdm:varValue ]
+        [ a swrl:BuiltinAtom ; swrl:builtin swrlb:greaterThan ; swrl:arguments ( rdm:varValue 0 ) ]
+    ) ;
+    swrl:head (
+        [ a swrl:DatavaluedPropertyAtom ; swrl:propertyPredicate rdm:riskFlag ; swrl:argument1 rdm:varTask ; swrl:argument2 true ]
+    ) .
+
+rdm:LowCoverageRule a swrl:Imp ;
+    rdm:ruleId "RDM-R006" ; rdm:mappingKey "low_coverage" ;
+    rdm:enabled true ; rdm:severity "Medium" ;
+    rdm:thresholdValue "80"^^xsd:decimal ; rdm:windowDays 1 ;
+    rdfs:comment "代码覆盖率低于阈值时推导质量风险。"@zh ;
+    swrl:body (
+        [ a swrl:ClassAtom ; swrl:classPredicate rdm:CodeCommit ; swrl:argument1 rdm:varArtifact ]
+        [ a swrl:DatavaluedPropertyAtom ; swrl:propertyPredicate rdm:codeCoveragePercentage ; swrl:argument1 rdm:varArtifact ; swrl:argument2 rdm:varValue ]
+        [ a swrl:BuiltinAtom ; swrl:builtin swrlb:lessThan ; swrl:arguments ( rdm:varValue "80"^^xsd:decimal ) ]
+    ) ;
+    swrl:head (
+        [ a swrl:DatavaluedPropertyAtom ; swrl:propertyPredicate rdm:qualityRiskFlag ; swrl:argument1 rdm:varArtifact ; swrl:argument2 true ]
+    ) .
+
+rdm:HighDefectDensityRule a swrl:Imp ;
+    rdm:ruleId "RDM-R007" ; rdm:mappingKey "high_defect_density" ;
+    rdm:enabled true ; rdm:severity "High" ;
+    rdm:thresholdValue "5"^^xsd:decimal ; rdm:windowDays 30 ;
+    rdfs:comment "每千行代码缺陷密度超过阈值时推导质量风险。"@zh ;
+    swrl:body (
+        [ a swrl:ClassAtom ; swrl:classPredicate rdm:DevelopmentArtifact ; swrl:argument1 rdm:varArtifact ]
+        [ a swrl:DatavaluedPropertyAtom ; swrl:propertyPredicate rdm:defectDensity ; swrl:argument1 rdm:varArtifact ; swrl:argument2 rdm:varValue ]
+        [ a swrl:BuiltinAtom ; swrl:builtin swrlb:greaterThan ; swrl:arguments ( rdm:varValue "5"^^xsd:decimal ) ]
+    ) ;
+    swrl:head (
+        [ a swrl:DatavaluedPropertyAtom ; swrl:propertyPredicate rdm:qualityRiskFlag ; swrl:argument1 rdm:varArtifact ; swrl:argument2 true ]
+    ) .
+
+rdm:MilestoneRiskRule a swrl:Imp ;
+    rdm:ruleId "RDM-R008" ; rdm:mappingKey "milestone_risk" ;
+    rdm:enabled true ; rdm:severity "High" ;
+    rdm:thresholdValue "30"^^xsd:decimal ; rdm:secondaryThreshold "7"^^xsd:decimal ; rdm:windowDays 7 ;
+    rdfs:comment "临近里程碑且未完成任务比例过高时推导里程碑风险。"@zh ;
+    swrl:body (
+        [ a swrl:ClassAtom ; swrl:classPredicate rdm:Milestone ; swrl:argument1 rdm:varMilestone ]
+        [ a swrl:DatavaluedPropertyAtom ; swrl:propertyPredicate rdm:daysUntilTarget ; swrl:argument1 rdm:varMilestone ; swrl:argument2 rdm:varValue ]
+        [ a swrl:DatavaluedPropertyAtom ; swrl:propertyPredicate rdm:incompleteTaskPercentage ; swrl:argument1 rdm:varMilestone ; swrl:argument2 rdm:varValue2 ]
+        [ a swrl:BuiltinAtom ; swrl:builtin swrlb:lessThanOrEqual ; swrl:arguments ( rdm:varValue "7"^^xsd:decimal ) ]
+        [ a swrl:BuiltinAtom ; swrl:builtin swrlb:greaterThan ; swrl:arguments ( rdm:varValue2 "30"^^xsd:decimal ) ]
+    ) ;
+    swrl:head (
+        [ a swrl:DatavaluedPropertyAtom ; swrl:propertyPredicate rdm:riskFlag ; swrl:argument1 rdm:varMilestone ; swrl:argument2 true ]
+    ) .
+
+rdm:MissingReviewRule a swrl:Imp ;
+    rdm:ruleId "RDM-R009" ; rdm:mappingKey "missing_review" ;
+    rdm:enabled true ; rdm:severity "Medium" ;
+    rdm:thresholdValue "0"^^xsd:integer ; rdm:windowDays 1 ;
+    rdfs:comment "代码产出没有评审记录时推导评审缺失风险。"@zh ;
+    swrl:body (
+        [ a swrl:ClassAtom ; swrl:classPredicate rdm:CodeCommit ; swrl:argument1 rdm:varArtifact ]
+        [ a swrl:DatavaluedPropertyAtom ; swrl:propertyPredicate rdm:reviewCount ; swrl:argument1 rdm:varArtifact ; swrl:argument2 rdm:varValue ]
+        [ a swrl:BuiltinAtom ; swrl:builtin swrlb:equal ; swrl:arguments ( rdm:varValue 0 ) ]
+    ) ;
+    swrl:head (
+        [ a swrl:DatavaluedPropertyAtom ; swrl:propertyPredicate rdm:qualityRiskFlag ; swrl:argument1 rdm:varArtifact ; swrl:argument2 true ]
+    ) .
+
+rdm:HighEfficiencyRule a swrl:Imp ;
+    rdm:ruleId "RDM-R010" ; rdm:mappingKey "high_efficiency" ;
+    rdm:enabled true ; rdm:severity "Info" ;
+    rdm:thresholdValue "90"^^xsd:decimal ;
+    rdm:secondaryThreshold "100"^^xsd:decimal ;
+    rdm:tertiaryThreshold "80"^^xsd:decimal ;
+    rdm:windowDays 30 ;
+    rdfs:comment "按时交付、工时未超估、覆盖率达标且无严重缺陷时推导高效能。"@zh ;
+    swrl:body (
+        [ a swrl:ClassAtom ; swrl:classPredicate rdm:ResearchPersonnel ; swrl:argument1 rdm:varPerson ]
+        [ a swrl:DatavaluedPropertyAtom ; swrl:propertyPredicate rdm:onTimeDeliveryRate ; swrl:argument1 rdm:varPerson ; swrl:argument2 rdm:varValue ]
+        [ a swrl:DatavaluedPropertyAtom ; swrl:propertyPredicate rdm:utilizationPercentage ; swrl:argument1 rdm:varPerson ; swrl:argument2 rdm:varValue2 ]
+        [ a swrl:DatavaluedPropertyAtom ; swrl:propertyPredicate rdm:averageCoveragePercentage ; swrl:argument1 rdm:varPerson ; swrl:argument2 rdm:varValue3 ]
+        [ a swrl:DatavaluedPropertyAtom ; swrl:propertyPredicate rdm:criticalDefectCount ; swrl:argument1 rdm:varPerson ; swrl:argument2 rdm:varValue4 ]
+        [ a swrl:BuiltinAtom ; swrl:builtin swrlb:greaterThanOrEqual ; swrl:arguments ( rdm:varValue "90"^^xsd:decimal ) ]
+        [ a swrl:BuiltinAtom ; swrl:builtin swrlb:lessThanOrEqual ; swrl:arguments ( rdm:varValue2 "100"^^xsd:decimal ) ]
+        [ a swrl:BuiltinAtom ; swrl:builtin swrlb:greaterThanOrEqual ; swrl:arguments ( rdm:varValue3 "80"^^xsd:decimal ) ]
+        [ a swrl:BuiltinAtom ; swrl:builtin swrlb:equal ; swrl:arguments ( rdm:varValue4 0 ) ]
+    ) ;
+    swrl:head (
+        [ a swrl:DatavaluedPropertyAtom ; swrl:propertyPredicate rdm:efficiencyFlag ; swrl:argument1 rdm:varPerson ; swrl:argument2 true ]
+    ) .
